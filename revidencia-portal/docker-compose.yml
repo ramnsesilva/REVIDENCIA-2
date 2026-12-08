@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: revidencia-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-revidencia}
+      POSTGRES_USER: ${POSTGRES_USER:-revidencia_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-revidencia_secret_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-revidencia_user} -d ${POSTGRES_DB:-revidencia}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - revidencia-net
+
+  processor-service:
+    build:
+      context: ./processor-service
+      dockerfile: Dockerfile
+    container_name: revidencia-rust-processor
+    restart: unless-stopped
+    environment:
+      RUST_LOG: info
+      PORT: 8081
+    expose:
+      - "8081"
+    ports:
+      - "8081:8081"
+    networks:
+      - revidencia-net
+
+  core-api:
+    build:
+      context: ./core-api
+      dockerfile: Dockerfile
+    container_name: revidencia-core-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      processor-service:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-revidencia}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-revidencia_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-revidencia_secret_pass}
+      APP_JWT_SECRET: ${JWT_SECRET:-revidencia-super-secret-jwt-key-2026-minimum-32-chars-long}
+      APP_PROCESSOR_URL: http://processor-service:8081
+    ports:
+      - "8080:8080"
+    networks:
+      - revidencia-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080/api
+    container_name: revidencia-frontend
+    restart: unless-stopped
+    depends_on:
+      - core-api
+    ports:
+      - "3000:80"
+    networks:
+      - revidencia-net
+
+volumes:
+  postgres_data:
+
+networks:
+  revidencia-net:
+    driver: bridge

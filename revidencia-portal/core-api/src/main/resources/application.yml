@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: revidencia-core-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/revidencia}
+    username: ${SPRING_DATASOURCE_USERNAME:revidencia_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:revidencia_secret_pass}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:revidencia-super-secret-jwt-key-2026-minimum-32-chars-long}
+    expiration-ms: 86400000
+  processor:
+    url: ${APP_PROCESSOR_URL:http://localhost:8081}

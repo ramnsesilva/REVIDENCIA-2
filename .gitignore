@@ -1,0 +1,13 @@
+# Dependências e builds
+node_modules/
+dist/
+target/
+
+# IDEs e Sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Variáveis de ambiente locais
+.env
