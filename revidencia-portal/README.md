@@ -21,8 +21,4 @@ docker compose up --build -d
 - **Core API (Spring Boot):** http://localhost:8080/api/articles
 - **Processor Service (Rust):** http://localhost:8081/health
 
-## Credenciais Iniciais (Criadas automaticamente no startup)
-- **E-mail Admin:** `admin@revidencia.com.br`
-- **Senha:** `Admin@123`
-- **E-mail Colunista:** `colunista@revidencia.com.br`
-- **Senha:** `Colunista@123`
+
