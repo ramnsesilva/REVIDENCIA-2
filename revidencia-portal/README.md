@@ -22,3 +22,4 @@ docker compose up --build -d
 - **Processor Service (Rust):** http://localhost:8081/health
 
 
+teste
